@@ -19,31 +19,36 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Unzip Project Files
+    - name: Unzip and Dynamic Path Alignment
       run: |
-        # Repository mein jo bhi zip file hai use force extract karo
+        # 1. Force extract zip file
         unzip -o *.zip
         
-        # Agar ZIP ke andar main folder bana ho, toh content ko root par move karo
+        # 2. Check inner directories and bring contents to root if hidden inside a main folder
         if [ -d "SMARTREADER" ]; then
           mv SMARTREADER/* . 2>/dev/null || true
           mv SMARTREADER/.* . 2>/dev/null || true
           rm -rf SMARTREADER
-        fi
-        
-        if [ -d "SmartReader" ]; then
+        elif [ -d "SmartReader" ]; then
           mv SmartReader/* . 2>/dev/null || true
           mv SmartReader/.* . 2>/dev/null || true
           rm -rf SmartReader
+        elif [ -d "SmartReader7" ]; then
+          mv SmartReader7/* . 2>/dev/null || true
+          mv SmartReader7/.* . 2>/dev/null || true
+          rm -rf SmartReader7
         fi
+        
+        # 3. Make sure gradlew has executable permissions if present
+        chmod +x gradlew 2>/dev/null || true
 
     - name: Build Debug APK with Cloud
       run: |
-        gradle :app:assembleDebug --no-configuration-cache --no-build-cache
+        gradle assembleDebug --no-configuration-cache --no-build-cache
 
-    - name: Upload Finished APK Artifact
+    - name: Find and Upload Finished APK Artifact
       uses: actions/upload-artifact@v4
       with:
         name: SmartReader-APK
-        path: app/build/outputs/apk/debug/app-debug.apk
+        path: "**/build/outputs/apk/debug/*.apk"
         
