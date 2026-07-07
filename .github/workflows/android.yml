@@ -21,12 +21,20 @@ jobs:
 
     - name: Unzip Project Files
       run: |
-        unzip -o SmartReader.zip
-        # Agar ZIP ke andar ek aur SMARTREADER naam ka main folder bana ho toh use root par lane ke liye:
+        # Repository mein jo bhi zip file hai use force extract karo
+        unzip -o *.zip
+        
+        # Agar ZIP ke andar main folder bana ho, toh content ko root par move karo
         if [ -d "SMARTREADER" ]; then
           mv SMARTREADER/* . 2>/dev/null || true
           mv SMARTREADER/.* . 2>/dev/null || true
           rm -rf SMARTREADER
+        fi
+        
+        if [ -d "SmartReader" ]; then
+          mv SmartReader/* . 2>/dev/null || true
+          mv SmartReader/.* . 2>/dev/null || true
+          rm -rf SmartReader
         fi
 
     - name: Build Debug APK with Cloud
